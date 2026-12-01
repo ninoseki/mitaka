@@ -10,7 +10,7 @@ describe('SpyOnWeb', function () {
   describe('#searchByIP', function () {
     const ip = '1.1.1.1'
     it('should return a URL', function () {
-      expect(subject.searchByIP(ip)._unsafeUnwrap()).toBe(`http://spyonweb.net/ip/${ip}`)
+      expect(subject.searchByIP(ip)._unsafeUnwrap()).toBe(`https://spyonweb.net/ip/${ip}`)
     })
   })
 
@@ -18,7 +18,7 @@ describe('SpyOnWeb', function () {
     const domain = 'github.com'
     it('should return a URL', function () {
       expect(subject.searchByDomain(domain)._unsafeUnwrap()).toBe(
-        `http://spyonweb.net/domain/${domain}`,
+        `https://spyonweb.net/domain/${domain}`,
       )
     })
   })
@@ -26,7 +26,7 @@ describe('SpyOnWeb', function () {
   describe('#searchByGAPubID', function () {
     const id = 'pub-7232066202917795'
     it('should return a URL', function () {
-      expect(subject.searchByGAPubID(id)._unsafeUnwrap()).toBe(`http://spyonweb.net/adsense/${id}`)
+      expect(subject.searchByGAPubID(id)._unsafeUnwrap()).toBe(`https://spyonweb.net/adsense/${id}`)
     })
   })
 
@@ -34,7 +34,7 @@ describe('SpyOnWeb', function () {
     const id = 'ua-67609351-1'
     it('should return a URL', function () {
       expect(subject.searchByGATrackID(id)._unsafeUnwrap()).toBe(
-        `http://spyonweb.net/analytics/${id}`,
+        `https://spyonweb.net/analytics/${id}`,
       )
     })
   })
