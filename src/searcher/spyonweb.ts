@@ -12,7 +12,7 @@ export class SpyOnWeb extends Base {
 
   public constructor() {
     super()
-    this.baseURL = 'http://spyonweb.net'
+    this.baseURL = 'https://spyonweb.net'
     this.name = 'SpyOnWeb'
   }
 
