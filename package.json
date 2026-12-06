@@ -29,13 +29,13 @@
   "dependencies": {
     "@github/mini-throttle": "^2.1.1",
     "@webext-core/messaging": "^4.0.2",
-    "ioc-extractor": "^8.2.0",
+    "ioc-extractor": "^8.2.1",
     "js-base64": "^3.9.8",
     "js-sha256": "^1.1.0",
     "just-truncate": "^2.2.0",
     "neverthrow": "8.2.0",
-    "valibot": "^1.5.0",
-    "vue": "^3.5.46"
+    "valibot": "^1.6.0",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
     "@ninoseki/eslint-plugin-neverthrow": "^0.4.0",
@@ -63,7 +63,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.3.14",
+    "vue-tsc": "^3.4.0",
     "wxt": "^0.21.5"
   },
   "lint-staged": {
