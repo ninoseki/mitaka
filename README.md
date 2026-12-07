@@ -68,6 +68,7 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | Joe Sandbox          | <https://www.joesandbox.com>             | Hash                           |
 | Maltiverse           | <https://www.maltiverse.com>             | Domain, hash                   |
 | MalwareBazaar        | <https://bazaar.abuse.ch>                | Hash                           |
+| NetAPI               | <https://netapi.com>                     | IP, domain                     |
 | NVD                  | <https://nvd.nist.gov>                   | CVE                            |
 | OOCPR                | <https://data.occrp.org>                 | Email                          |
 | OpenTIP              | <https://opentip.kaspersky.com>          | Hash                           |

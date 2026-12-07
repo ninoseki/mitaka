@@ -27,6 +27,7 @@ import {
   Maltiverse,
   MalwareBazaar,
   MITRE,
+  NetAPI,
   NVD,
   OCCRP,
   OpenTIP,
@@ -82,6 +83,7 @@ export { IPinfo } from './ipinfo'
 export { JoeSandbox } from './joesandbox'
 export { Maltiverse } from './maltiverse'
 export { MalwareBazaar } from './malwarebazaar'
+export { NetAPI } from './netapi'
 export { NVD } from './nvd'
 export { OCCRP } from './occrp'
 export { OpenTIP } from './opentip'
@@ -136,6 +138,7 @@ export const Searchers: Searcher[] = [
   new Maltiverse(),
   new MalwareBazaar(),
   new MITRE(),
+  new NetAPI(),
   new NVD(),
   new OCCRP(),
   new OpenTIP(),
