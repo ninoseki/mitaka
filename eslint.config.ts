@@ -4,6 +4,7 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import { globalIgnores } from 'eslint/config'
 import pluginOxlint from 'eslint-plugin-oxlint'
 import * as regexpPlugin from 'eslint-plugin-regexp'
+import { configs as secureCodingConfigs } from 'eslint-plugin-secure-coding'
 import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import pluginVue from 'eslint-plugin-vue'
 import tseslint from 'typescript-eslint'
@@ -35,6 +36,8 @@ export default defineConfigWithVueTs(
   ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
 
   regexpPlugin.configs['flat/recommended'],
+
+  secureCodingConfigs.recommended!,
 
   {
     plugins: { neverthrow, 'simple-import-sort': simpleImportSort },
