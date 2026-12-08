@@ -6,6 +6,7 @@ import {
   ArchiveOrg,
   BlockChain,
   BlockCypher,
+  BreachHouse,
   Censys,
   CheckPhish,
   Coalition,
@@ -17,6 +18,7 @@ import {
   ExploitDatabase,
   GoogleSafeBrowsing,
   GreyNoise,
+  HaveIBeenRansomed,
   Host,
   HurricaneElectric,
   HybridAnalysis,
@@ -66,6 +68,7 @@ export { CheckPhish } from './checkphish'
 export { Coalition } from './coalition'
 export { Crtsh } from './crtsh'
 export { CVE as MITRE } from './cve'
+export { BreachHouse, HaveIBeenRansomed } from './darkeye'
 export { DNSCoffee } from './dnsCoffee'
 export { DNSlytics } from './dnslytics'
 export { DomainTools } from './domaintools'
@@ -115,6 +118,7 @@ export const Searchers: Searcher[] = [
   new ArchiveOrg(),
   new BlockChain(),
   new BlockCypher(),
+  new BreachHouse(),
   new Censys(),
   new CheckPhish(),
   new Coalition(),
@@ -126,6 +130,7 @@ export const Searchers: Searcher[] = [
   new ExploitDatabase(),
   new GoogleSafeBrowsing(),
   new GreyNoise(),
+  new HaveIBeenRansomed(),
   new Host(),
   new HurricaneElectric(),
   new HybridAnalysis(),

@@ -49,6 +49,7 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | archive.org          | <https://archive.org>                    | URL                            |
 | Blockchain.com       | <https://www.blockchain.com>             | BTC                            |
 | BlockCypher          | <https://live.blockcypher.com>           | BTC                            |
+| Breach House         | <https://breach.house>                   | Domain                         |
 | Censys               | <https://censys.io>                      | IP, domain, ASN, email         |
 | Checkphish           | <https://checkphish.ai>                  | IP, domain                     |
 | Coalition            | <https://ess.coalitioninc.com>           | CVE                            |
@@ -60,6 +61,7 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | EmailRep             | <https://emailrep.io>                    | Email                          |
 | Google Safe Browsing | <https://transparencyreport.google.com>  | Domain, URL                    |
 | GreyNoise            | <https://viz.greynoise.io>               | IP, domain, ASN, CVE           |
+| Have I Been Ransomed? | <https://haveibeenransom.com>            | Email, domain                  |
 | Host.io              | <https://host.io>                        | Domain                         |
 | Hurricane Electric   | <https://bgp.he.net/>                    | IP, domain, ASN                |
 | HybridAnalysis       | <https://www.hybrid-analysis.com>        | IP, domain, hash               |
