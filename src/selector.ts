@@ -49,6 +49,10 @@ export class Selector {
     this.scanners = Scanners.filter((s) => !this.options.disabledScannerNames.includes(s.name))
   }
 
+  public matchesSelection(query: string): boolean {
+    return query === this.input.trim()
+  }
+
   public getIP(): string | null {
     return extractIPv4(this.input)
   }
@@ -151,12 +155,16 @@ export class Selector {
       const query: string | null = wrapper.func.apply(this)
       if (query) {
         const type = wrapper.type
-        const searchers = this.getSearchersByType(type)
+        const searchers = this.getSearchersByType(type).filter(
+          (s) =>
+            (!s.explicitOnly || this.matchesSelection(query)) &&
+            (s.canSearch?.(type, query) ?? true),
+        )
         const slots = searchers.map((analyzer) => {
           return { analyzer, type, query }
         })
 
-        if (searchers.length > 1) {
+        if (searchers.filter((s) => !s.explicitOnly).length > 1) {
           // add "all" searcher if there are searchers more than one
           slots.push({ analyzer: new All(), type, query })
         }
