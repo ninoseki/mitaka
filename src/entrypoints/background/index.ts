@@ -65,7 +65,7 @@ export default defineBackground(() => {
     const command = v.parse(CommandSchema, JSON.parse(id))
     const options = await getOptions()
 
-    const runner = new CommandRunner(command, options)
+    const runner = new CommandRunner(command, options, info.selectionText)
     switch (runner.command.action) {
       case 'search':
         if (runner.command.name === 'all') {

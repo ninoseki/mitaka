@@ -10,7 +10,11 @@ export class CommandRunner {
   public command: CommandType
   protected options: OptionsType
 
-  public constructor(command: CommandType, options: OptionsType) {
+  public constructor(
+    command: CommandType,
+    options: OptionsType,
+    private selectionText?: string,
+  ) {
     this.command = command
     this.options = options
   }
@@ -64,6 +68,14 @@ export class CommandRunner {
         return err(`${slot.analyzer.name} is not a searcher`)
       }
 
+      // The menu can be stale or based on a link's href instead of the selected text.
+      if (slot.analyzer.explicitOnly) {
+        const selection = new Selector(this.selectionText?.trim() ?? '', this.options)
+        if (!selection.matchesSelection(slot.query)) {
+          return err('Select the indicator again')
+        }
+      }
+
       return ok(slot)
     }
 
@@ -82,7 +94,9 @@ export class CommandRunner {
   public searchAll(): Result<string, string>[] {
     const selector: Selector = new Selector(this.command.query, this.options)
     const slots: SelectorSlot[] = selector.getSearcherSlots()
-    const slotsWithoutAll = slots.filter((slot) => slot.analyzer.name !== 'all')
+    const slotsWithoutAll = slots.filter(
+      ({ analyzer }) => isSearcher(analyzer) && analyzer.name !== 'all' && !analyzer.explicitOnly,
+    )
     return slotsWithoutAll.map((slot) => {
       const searcher = slot.analyzer as Searcher
       const fn = this.searcherMap[this.command.type]
