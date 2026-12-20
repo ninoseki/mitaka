@@ -22,6 +22,9 @@ export interface Searcher {
   baseURL: string
   name: string
   supportedTypes: SearchableType[]
+  // Only offer this searcher for a whole selection and a direct click, never "all".
+  explicitOnly?: boolean
+  canSearch?(type: SearchableType, query: string): boolean
 
   searchByASN(query: string): Result<string, string>
   searchByBTC(query: string): Result<string, string>
