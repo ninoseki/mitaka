@@ -3,7 +3,9 @@ import * as v from 'valibot'
 import {
   parseMenuID,
   rebuildContextMenus,
+  refreshContextMenus,
   removeContextMenus,
+  resetMenuState,
 } from '~/entrypoints/background/menus'
 import { OptionsSchema, type OptionsType } from '~/schemas'
 import { getOptions } from '~/storage'
@@ -13,19 +15,38 @@ vi.mock('~/storage', () => ({ getOptions: vi.fn<() => Promise<OptionsType>>() })
 const defaultOptions = v.parse(OptionsSchema, {})
 
 // an in-memory stand-in for chrome.contextMenus
-function stubContextMenus() {
+function stubContextMenus(session?: Record<string, unknown>) {
   const menus = new Map<string, string>()
+  const calls = { removeAll: 0 }
+  // set to make the next create fail
+  const failure = { next: false }
+  const runtime: { lastError?: { message: string } } = {}
   vi.stubGlobal('chrome', {
-    runtime: { lastError: undefined },
+    runtime,
+    storage: session && {
+      session: {
+        get: async (key: string) => ({ [key]: session[key] }),
+        set: async (items: Record<string, unknown>) => Object.assign(session, items),
+      },
+    },
     contextMenus: {
-      removeAll: async () => menus.clear(),
+      removeAll: async () => {
+        calls.removeAll++
+        menus.clear()
+      },
       create: (props: { id: string; title: string }, callback: () => void) => {
-        menus.set(props.id, props.title)
+        if (failure.next) {
+          failure.next = false
+          runtime.lastError = { message: 'failed' }
+        } else {
+          menus.set(props.id, props.title)
+        }
         callback()
+        runtime.lastError = undefined
       },
     },
   })
-  return menus
+  return Object.assign(menus, { calls, failure })
 }
 
 // getOptions that resolves only when release() is called
@@ -40,6 +61,7 @@ function delayGetOptions() {
 
 describe('context menus', function () {
   beforeEach(function () {
+    resetMenuState()
     vi.mocked(getOptions).mockResolvedValue(defaultOptions)
   })
 
@@ -92,6 +114,76 @@ describe('context menus', function () {
 
     await removeContextMenus(1)
     expect(menus.size).toBe(0)
+  })
+
+  it('should not rebuild menus that are up to date', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 1)
+    await rebuildContextMenus('1.1.1.1', 1)
+    expect(menus.calls.removeAll).toBe(1)
+    expect(menus.size).toBeGreaterThan(0)
+
+    // the same text from another tab needs menus with that tab's id
+    await rebuildContextMenus('1.1.1.1', 2)
+    expect(menus.calls.removeAll).toBe(2)
+  })
+
+  it('should skip rebuilds superseded by a newer one', async function () {
+    const menus = stubContextMenus()
+    const release = delayGetOptions()
+
+    const first = rebuildContextMenus('1.1.1.1', 1)
+    const second = rebuildContextMenus('8.8.8.8', 1)
+    const third = rebuildContextMenus('example.com', 1)
+    release()
+    await Promise.all([first, second, third])
+
+    expect(menus.calls.removeAll).toBe(1)
+    for (const title of menus.values()) {
+      expect(title).toContain('example.com')
+    }
+  })
+
+  it('should keep the menu tab across background restarts', async function () {
+    const session = {}
+    const menus = stubContextMenus(session)
+    await rebuildContextMenus('1.1.1.1', 1)
+
+    // the in-memory state is lost, the session storage is not
+    resetMenuState()
+    await removeContextMenus(2)
+    expect(menus.size).toBeGreaterThan(0)
+  })
+
+  it('should rebuild the current menus when options change', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 1)
+    const before = menus.size
+
+    vi.mocked(getOptions).mockResolvedValue(
+      v.parse(OptionsSchema, { disabledSearcherNames: ['Shodan'] }),
+    )
+    await refreshContextMenus()
+    expect(menus.size).toBe(before - 1)
+    for (const title of menus.values()) {
+      expect(title).not.toContain('Shodan')
+    }
+  })
+
+  it('should not refresh when there are no menus', async function () {
+    const menus = stubContextMenus()
+    await refreshContextMenus()
+    expect(menus.calls.removeAll).toBe(0)
+  })
+
+  it('should retry after a failed menu creation', async function () {
+    const menus = stubContextMenus()
+    menus.failure.next = true
+    await rebuildContextMenus('1.1.1.1', 1)
+
+    // the same request is not skipped as up to date
+    await rebuildContextMenus('1.1.1.1', 1)
+    expect(menus.calls.removeAll).toBe(2)
   })
 
   it('should include the source tab in menu ids', async function () {

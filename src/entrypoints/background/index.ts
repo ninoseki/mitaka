@@ -2,7 +2,7 @@ import { CommandRunner } from '~/command/runner'
 import { onMessage } from '~/messaging'
 import { getOptions } from '~/storage'
 
-import { parseMenuID, rebuildContextMenus, removeContextMenus } from './menus'
+import { parseMenuID, rebuildContextMenus, refreshContextMenus, removeContextMenus } from './menus'
 import { showNotification } from './notification'
 import { scan } from './scan'
 import { search, searchAll } from './search'
@@ -10,12 +10,22 @@ import { search, searchAll } from './search'
 export default defineBackground(() => {
   // message handler
   onMessage('createContextMenus', async (message) => {
-    // remove old context menus before creating new ones
     await rebuildContextMenus(message.data.text, message.sender.tab?.id)
   })
 
   onMessage('removeContextMenus', async (message) => {
     await removeContextMenus(message.sender.tab?.id)
+  })
+
+  // menus survive restarts while the state of what they were built for may not: start clean
+  chrome.runtime.onStartup.addListener(() => void removeContextMenus())
+  chrome.runtime.onInstalled.addListener(() => void removeContextMenus())
+
+  // options decide which menus there are (the session area holds only the menu state)
+  chrome.storage.onChanged.addListener((_changes, areaName) => {
+    if (areaName === 'sync' || areaName === 'local') {
+      void refreshContextMenus()
+    }
   })
 
   // the page is gone, so are its menus (the new page may not run the content script)

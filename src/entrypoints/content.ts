@@ -56,6 +56,7 @@ async function safeOnSelectionChange(): Promise<void> {
 export default defineContentScript({
   matches: ['https://*/*', 'http://*/*'],
   main(ctx) {
+    // follow the selection while it changes
     ctx.addEventListener(
       document,
       'selectionchange',
@@ -63,5 +64,21 @@ export default defineContentScript({
         await safeOnSelectionChange()
       }, 250),
     )
+
+    // the context menu is read when it opens, so do not wait for the debounce once a selection
+    // is done (the background skips rebuilding menus that are already up to date)
+    for (const type of ['mouseup', 'keyup', 'contextmenu'] as const) {
+      ctx.addEventListener(document, type, () => void safeOnSelectionChange(), {
+        capture: true,
+      })
+    }
+
+    // another tab may have replaced the menus while this one was in the background
+    ctx.addEventListener(document, 'visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        void safeOnSelectionChange()
+      }
+    })
+    ctx.addEventListener(window, 'focus', () => void safeOnSelectionChange())
   },
 })
