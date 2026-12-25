@@ -67,7 +67,6 @@ export interface SelectorSlot {
 
 export interface Message {
   text: string
-  options: OptionsType
 }
 
 export interface SearcherMap {

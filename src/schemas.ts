@@ -29,11 +29,15 @@ export const SyncOptionsSchema = v.object({
   ...OtherOptionsSchema.entries,
 })
 
+export type SyncOptionsType = v.InferOutput<typeof SyncOptionsSchema>
+
 export const LocalOptionsSchema = v.object({
   hybridAnalysisAPIKey: v.optional(v.string()),
   urlscanAPIKey: v.optional(v.string()),
   virusTotalAPIKey: v.optional(v.string()),
 })
+
+export type LocalOptionsType = v.InferOutput<typeof LocalOptionsSchema>
 
 export const OptionsSchema = v.object({
   ...SyncOptionsSchema.entries,

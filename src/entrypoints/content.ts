@@ -1,13 +1,14 @@
 import { debounce } from '@github/mini-throttle'
 
 import { sendMessage } from '~/messaging'
-import { getOptions } from '~/storage'
+import { getSyncOptions } from '~/storage'
 
 // whether this page has created context menus that should be cleared
 let hasMenus = false
 
 export async function onSelectionChange(): Promise<void> {
-  const options = await getOptions()
+  // only non-sensitive options are needed here (API keys stay in the background)
+  const options = await getSyncOptions()
 
   const selection = window.getSelection()
   const selectionText = selection ? selection.toString().trim() : null
@@ -41,7 +42,7 @@ export async function onSelectionChange(): Promise<void> {
     console.debug(`Mitaka: "${text}" selected`)
   }
   hasMenus = true
-  await sendMessage('createContextMenus', { text, options })
+  await sendMessage('createContextMenus', { text })
 }
 
 async function safeOnSelectionChange(): Promise<void> {
