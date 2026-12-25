@@ -37,12 +37,12 @@ export function extractCVENumber(cve: string): string {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isSearcher(object: any): object is Searcher {
-  return !('setAPIKey' in object)
+  return !('scanByURL' in object)
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function isScanner(object: any): object is Scanner {
-  return 'setAPIKey' in object
+  return 'scanByURL' in object
 }
 
 export function truncate(s: string, length: number = 32): string {

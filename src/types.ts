@@ -43,12 +43,10 @@ export interface Scanner {
   baseURL: string
   name: string
   supportedTypes: ScannableType[]
-  apiKey?: string
   apiKeyRequired: boolean
-  setAPIKey(apiKey?: string): void
-  scanByIP(query: string): ResultAsync<string, string>
-  scanByDomain(query: string): ResultAsync<string, string>
-  scanByURL(query: string): ResultAsync<string, string>
+  scanByIP(query: string, options: OptionsType): ResultAsync<string, string>
+  scanByDomain(query: string, options: OptionsType): ResultAsync<string, string>
+  scanByURL(query: string, options: OptionsType): ResultAsync<string, string>
 }
 
 export interface SearchFuncWrapper {
@@ -77,7 +75,11 @@ export interface SearcherMap {
 }
 
 export interface ScannerMap {
-  [name: string]: (scanner: Scanner, query: string) => ResultAsync<string, string>
+  [name: string]: (
+    scanner: Scanner,
+    query: string,
+    options: OptionsType,
+  ) => ResultAsync<string, string>
 }
 
 export const MD5_LENGTH = 32
