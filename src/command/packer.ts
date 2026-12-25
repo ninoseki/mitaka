@@ -7,8 +7,8 @@ function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-export function commandToID(command: CommandType): string {
-  return JSON.stringify(command)
+export function commandToID(command: CommandType, tabId?: number): string {
+  return JSON.stringify({ ...command, tabId })
 }
 
 function isAbbreviationType(commandType: string): boolean {

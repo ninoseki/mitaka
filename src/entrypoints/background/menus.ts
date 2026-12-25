@@ -37,10 +37,15 @@ function createContextMenu(
   })
 }
 
-export function rebuildContextMenus(text: string): Promise<void> {
+// the tab the current menus were built for (lost when the background restarts)
+let menuTabId: number | undefined
+
+// tabId: the tab the selection came from
+export function rebuildContextMenus(text: string, tabId?: number): Promise<void> {
   return enqueueMenuTask(async () => {
     const options = await getOptions()
     await chrome.contextMenus.removeAll()
+    menuTabId = tabId
 
     const selector = new Selector(text, options)
     const contexts: [
@@ -56,8 +61,8 @@ export function rebuildContextMenus(text: string): Promise<void> {
         query: slot.query,
         type: slot.type,
       }
-      // it tells action, query, type and target to the listener
-      const id = commandToID(command)
+      // it tells action, query, type, target and source tab to the listener
+      const id = commandToID(command, tabId)
       const title = commandToMessage(command)
       return createContextMenu({ contexts, id, title }, options.debug)
     })
@@ -65,15 +70,25 @@ export function rebuildContextMenus(text: string): Promise<void> {
   })
 }
 
-export function removeContextMenus(): Promise<void> {
+// tabId: remove only if the menus were built for this tab
+export function removeContextMenus(tabId?: number): Promise<void> {
   return enqueueMenuTask(async () => {
+    if (tabId !== undefined && menuTabId !== undefined && tabId !== menuTabId) {
+      return
+    }
     await chrome.contextMenus.removeAll()
+    menuTabId = undefined
   })
 }
 
-export function parseCommand(id: string): CommandType | undefined {
+const MenuIDSchema = v.object({
+  ...CommandSchema.entries,
+  tabId: v.optional(v.number()),
+})
+
+export function parseMenuID(id: string): v.InferOutput<typeof MenuIDSchema> | undefined {
   try {
-    const result = v.safeParse(CommandSchema, JSON.parse(id))
+    const result = v.safeParse(MenuIDSchema, JSON.parse(id))
     return result.success ? result.output : undefined
   } catch {
     return undefined

@@ -1,6 +1,10 @@
 import * as v from 'valibot'
 
-import { parseCommand, rebuildContextMenus } from '~/entrypoints/background/menus'
+import {
+  parseMenuID,
+  rebuildContextMenus,
+  removeContextMenus,
+} from '~/entrypoints/background/menus'
 import { OptionsSchema, type OptionsType } from '~/schemas'
 import { getOptions } from '~/storage'
 
@@ -46,7 +50,7 @@ describe('context menus', function () {
 
   it('should build menus for the selection', async function () {
     const menus = stubContextMenus()
-    await rebuildContextMenus('1.1.1.1')
+    await rebuildContextMenus('1.1.1.1', 1)
     expect(menus.size).toBeGreaterThan(0)
     for (const title of menus.values()) {
       expect(title).toContain('1.1.1.1')
@@ -58,8 +62,8 @@ describe('context menus', function () {
     const release = delayGetOptions()
 
     // the first request is still loading options when the second arrives
-    const first = rebuildContextMenus('1.1.1.1')
-    const second = rebuildContextMenus('example.com')
+    const first = rebuildContextMenus('1.1.1.1', 1)
+    const second = rebuildContextMenus('example.com', 1)
     release()
     await Promise.all([first, second])
 
@@ -67,11 +71,40 @@ describe('context menus', function () {
       expect(title).toContain('example.com')
     }
   })
+
+  it('should not rebuild menus after a later removal', async function () {
+    const menus = stubContextMenus()
+    const release = delayGetOptions()
+
+    const rebuild = rebuildContextMenus('1.1.1.1', 1)
+    const remove = removeContextMenus()
+    release()
+    await Promise.all([rebuild, remove])
+
+    expect(menus.size).toBe(0)
+  })
+
+  it('should keep menus when another tab asks for removal', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 1)
+    await removeContextMenus(2)
+    expect(menus.size).toBeGreaterThan(0)
+
+    await removeContextMenus(1)
+    expect(menus.size).toBe(0)
+  })
+
+  it('should include the source tab in menu ids', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 42)
+    const [id] = menus.keys()
+    expect(parseMenuID(id!)).toMatchObject({ query: '1.1.1.1', type: 'ip', tabId: 42 })
+  })
 })
 
-describe('parseCommand', function () {
+describe('parseMenuID', function () {
   it('should return undefined for an invalid id', function () {
-    expect(parseCommand('not json')).toBeUndefined()
-    expect(parseCommand('{"foo":"bar"}')).toBeUndefined()
+    expect(parseMenuID('not json')).toBeUndefined()
+    expect(parseMenuID('{"foo":"bar"}')).toBeUndefined()
   })
 })

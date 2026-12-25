@@ -3,6 +3,9 @@ import { debounce } from '@github/mini-throttle'
 import { sendMessage } from '~/messaging'
 import { getOptions } from '~/storage'
 
+// whether this page has created context menus that should be cleared
+let hasMenus = false
+
 export async function onSelectionChange(): Promise<void> {
   const options = await getOptions()
 
@@ -24,12 +27,28 @@ export async function onSelectionChange(): Promise<void> {
     return selectionText || ''
   })()
 
-  if (text !== '') {
-    if (options.debug) {
-      // eslint-disable-next-line no-console
-      console.debug(`Mitaka: "${text}" selected`)
+  if (text === '') {
+    // clear menus left from the previous selection
+    if (hasMenus) {
+      hasMenus = false
+      await sendMessage('removeContextMenus')
     }
-    await sendMessage('createContextMenus', { text, options })
+    return
+  }
+
+  if (options.debug) {
+    // eslint-disable-next-line no-console
+    console.debug(`Mitaka: "${text}" selected`)
+  }
+  hasMenus = true
+  await sendMessage('createContextMenus', { text, options })
+}
+
+async function safeOnSelectionChange(): Promise<void> {
+  try {
+    await onSelectionChange()
+  } catch {
+    // e.g. the extension was reloaded and this content script is orphaned
   }
 }
 
@@ -40,7 +59,7 @@ export default defineContentScript({
       document,
       'selectionchange',
       debounce(async () => {
-        await onSelectionChange()
+        await safeOnSelectionChange()
       }, 250),
     )
   },
