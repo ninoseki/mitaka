@@ -70,22 +70,7 @@ export class Selector {
   }
 
   public getHash(): string | null {
-    const sha256 = extractSHA256(this.input)
-    if (sha256) {
-      return sha256
-    }
-
-    const sha1 = extractSHA1(this.input)
-    if (sha1) {
-      return sha1
-    }
-
-    const md5 = extractMD5(this.input)
-    if (md5) {
-      return md5
-    }
-
-    return null
+    return extractSHA256(this.input) || extractSHA1(this.input) || extractMD5(this.input)
   }
 
   public getCVE(): string | null {
@@ -123,24 +108,24 @@ export class Selector {
   private getSearchFuncWrappers(): SearchFuncWrapper[] {
     if (this.input.includes('.')) {
       return [
-        { type: 'url', func: (this.getURL = this.getURL.bind(this)) },
-        { type: 'email', func: (this.getEmail = this.getEmail.bind(this)) },
-        { type: 'domain', func: (this.getDomain = this.getDomain.bind(this)) },
-        { type: 'ip', func: (this.getIP = this.getIP.bind(this)) },
+        { type: 'url', func: () => this.getURL() },
+        { type: 'email', func: () => this.getEmail() },
+        { type: 'domain', func: () => this.getDomain() },
+        { type: 'ip', func: () => this.getIP() },
       ]
     }
 
     return [
-      { type: 'asn', func: (this.getASN = this.getASN.bind(this)) },
-      { type: 'hash', func: (this.getHash = this.getHash.bind(this)) },
-      { type: 'cve', func: (this.getCVE = this.getCVE.bind(this)) },
-      { type: 'btc', func: (this.getBTC = this.getBTC.bind(this)) },
+      { type: 'asn', func: () => this.getASN() },
+      { type: 'hash', func: () => this.getHash() },
+      { type: 'cve', func: () => this.getCVE() },
+      { type: 'btc', func: () => this.getBTC() },
       {
         type: 'gaTrackID',
-        func: (this.getGATrackID = this.getGATrackID.bind(this)),
+        func: () => this.getGATrackID(),
       },
-      { type: 'gaPubID', func: (this.getGAPubID = this.getGAPubID.bind(this)) },
-      { type: 'eth', func: (this.getETH = this.getETH.bind(this)) },
+      { type: 'gaPubID', func: () => this.getGAPubID() },
+      { type: 'eth', func: () => this.getETH() },
     ]
   }
 
@@ -148,7 +133,7 @@ export class Selector {
     const wrappers = this.getSearchFuncWrappers()
 
     for (const wrapper of wrappers) {
-      const query: string | null = wrapper.func.apply(this)
+      const query: string | null = wrapper.func()
       if (query) {
         const type = wrapper.type
         const searchers = this.getSearchersByType(type)
@@ -169,16 +154,16 @@ export class Selector {
   }
 
   private scanFuncWrappers: ScanFuncWrapper[] = [
-    { type: 'url', func: (this.getURL = this.getURL.bind(this)) },
-    { type: 'domain', func: (this.getDomain = this.getDomain.bind(this)) },
-    { type: 'ip', func: (this.getIP = this.getIP.bind(this)) },
+    { type: 'url', func: () => this.getURL() },
+    { type: 'domain', func: () => this.getDomain() },
+    { type: 'ip', func: () => this.getIP() },
   ]
 
   public getScannerSlots(): SelectorSlot[] {
     for (const wrapper of this.scanFuncWrappers) {
       const type = wrapper.type
 
-      const query: string | null = wrapper.func.apply(this)
+      const query: string | null = wrapper.func()
       if (query) {
         const scanners = this.getScannersByType(type)
         return scanners.map((analyzer) => {
