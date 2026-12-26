@@ -25,6 +25,7 @@ const scannableType = ref<ScannableType>()
 
 const options = reactive<OptionsType>({
   debug: false,
+  excludePrivate: true,
   href: true,
   punycode: false,
   refang: true,
@@ -138,6 +139,16 @@ watch(options, async (newOptions) => {
 
               <div class="flex items-start gap-2 py-2">
                 <div class="flex-1">
+                  <div class="font-semibold">Exclude private</div>
+                  <p class="text-sm opacity-70">
+                    Whether to exclude private IPs/domains (e.g. <code>127.0.0.1</code>, <code>localhost</code>) or not.
+                  </p>
+                </div>
+                <input type="checkbox" class="checkbox" v-model="options.excludePrivate" />
+              </div>
+
+              <div class="flex items-start gap-2 py-2">
+                <div class="flex-1">
                   <div class="font-semibold">Punycode</div>
                   <p class="text-sm opacity-70">Whether to enable Punycode conversion or not.</p>
                   <p class="text-sm text-error">(Punycode conversion can be lossy)</p>
@@ -179,12 +190,8 @@ watch(options, async (newOptions) => {
               <h2 class="card-title text-3xl mb-4">Scanners</h2>
 
               <div class="flex flex-wrap gap-2">
-                <span
-                  class="badge badge-info badge-soft cursor-pointer"
-                  @click="selectScannableType(tag)"
-                  v-for="tag in SCANNABLE_TYPES"
-                  :key="tag"
-                >
+                <span class="badge badge-info badge-soft cursor-pointer" @click="selectScannableType(tag)"
+                  v-for="tag in SCANNABLE_TYPES" :key="tag">
                   {{ tag }}
                   <span v-if="scannableType === tag" class="ml-1 font-bold">×</span>
                 </span>
@@ -202,45 +209,23 @@ watch(options, async (newOptions) => {
                     </div>
                     <p class="flex flex-wrap items-center gap-2 mt-2">
                       <strong class="text-sm">Supported types:</strong>
-                      <span
-                        class="badge badge-info badge-soft"
-                        v-for="(supportedType, idx) in scanner.supportedTypes"
-                        :key="idx"
-                      >
+                      <span class="badge badge-info badge-soft" v-for="(supportedType, idx) in scanner.supportedTypes"
+                        :key="idx">
                         {{ supportedType }}
                       </span>
                     </p>
                   </div>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    :checked="isEnabledScanner(scanner.name)"
-                    @click="disableOrEnableScanner(scanner.name)"
-                  />
+                  <input type="checkbox" class="checkbox" :checked="isEnabledScanner(scanner.name)"
+                    @click="disableOrEnableScanner(scanner.name)" />
                 </div>
 
                 <div v-if="isSelectedScanner(scanner)">
-                  <input
-                    type="text"
-                    class="input w-full"
-                    v-model="options.virusTotalAPIKey"
-                    placeholder="VirusTotal API key"
-                    v-if="scanner.name === 'VirusTotal'"
-                  />
-                  <input
-                    type="text"
-                    class="input w-full"
-                    v-model="options.urlscanAPIKey"
-                    placeholder="urlscan.io key"
-                    v-if="scanner.name === 'urlscan.io'"
-                  />
-                  <input
-                    type="text"
-                    class="input w-full"
-                    v-model="options.hybridAnalysisAPIKey"
-                    placeholder="HybridAnalysis API key"
-                    v-if="scanner.name === 'HybridAnalysis'"
-                  />
+                  <input type="text" class="input w-full" v-model="options.virusTotalAPIKey"
+                    placeholder="VirusTotal API key" v-if="scanner.name === 'VirusTotal'" />
+                  <input type="text" class="input w-full" v-model="options.urlscanAPIKey" placeholder="urlscan.io key"
+                    v-if="scanner.name === 'urlscan.io'" />
+                  <input type="text" class="input w-full" v-model="options.hybridAnalysisAPIKey"
+                    placeholder="HybridAnalysis API key" v-if="scanner.name === 'HybridAnalysis'" />
                 </div>
 
                 <div v-if="isSelectedScanner(scanner) && scanner.name === 'urlscan.io'">
@@ -260,12 +245,8 @@ watch(options, async (newOptions) => {
               <h2 class="card-title text-3xl mb-4">Searchers</h2>
 
               <div class="flex flex-wrap gap-2">
-                <span
-                  class="badge badge-info badge-soft cursor-pointer"
-                  @click="selectSearchableType(tag)"
-                  v-for="tag in SEARCHABLE_TYPES"
-                  :key="tag"
-                >
+                <span class="badge badge-info badge-soft cursor-pointer" @click="selectSearchableType(tag)"
+                  v-for="tag in SEARCHABLE_TYPES" :key="tag">
                   {{ tag }}
                   <span v-if="searchableType === tag" class="ml-1 font-bold">×</span>
                 </span>
@@ -283,21 +264,14 @@ watch(options, async (newOptions) => {
                     </div>
                     <p class="flex flex-wrap items-center gap-2 mt-2">
                       <strong class="text-sm">Supported types:</strong>
-                      <span
-                        class="badge badge-info badge-soft"
-                        v-for="(supportedType, idx) in searcher.supportedTypes"
-                        :key="idx"
-                      >
+                      <span class="badge badge-info badge-soft" v-for="(supportedType, idx) in searcher.supportedTypes"
+                        :key="idx">
                         {{ supportedType }}
                       </span>
                     </p>
                   </div>
-                  <input
-                    type="checkbox"
-                    class="checkbox"
-                    :checked="isEnabledSearcher(searcher.name)"
-                    @click="disableOrEnableSearcher(searcher.name)"
-                  />
+                  <input type="checkbox" class="checkbox" :checked="isEnabledSearcher(searcher.name)"
+                    @click="disableOrEnableSearcher(searcher.name)" />
                 </div>
               </div>
             </div>

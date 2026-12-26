@@ -23,6 +23,22 @@ describe('Selector', function () {
     })
   })
 
+  describe('excludePrivate', function () {
+    const privateIP = '10.0.0.1'
+    const privateURL = 'http://localhost/foo'
+
+    it('should exclude private values by default', function () {
+      expect(new Selector(privateIP).getIP()).toBeNull()
+      expect(new Selector(privateURL).getURL()).toBeNull()
+    })
+
+    it('should include private values when disabled', function () {
+      const options = v.parse(OptionsSchema, { excludePrivate: false })
+      expect(new Selector(privateIP, options).getIP()).toBe(privateIP)
+      expect(new Selector(privateURL, options).getURL()).toBe(privateURL)
+    })
+  })
+
   describe('domain', function () {
     const domain = 'github.com'
     const selector: Selector = new Selector(domain)
