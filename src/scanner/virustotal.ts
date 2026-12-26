@@ -1,10 +1,12 @@
 import { errAsync, ResultAsync } from 'neverthrow'
 import * as v from 'valibot'
 
+import type { OptionsType } from '~/schemas'
 import type { ScannableType } from '~/types'
 import { buildURL } from '~/utils'
 
 import { Base } from './base'
+import { requestJSON } from './request'
 
 const Data = v.object({
   id: v.string(),
@@ -27,16 +29,11 @@ export class VirusTotal extends Base {
   public override baseURL: string
   public override name: string
   public override supportedTypes: ScannableType[] = ['url']
-  public override apiKey?: string = undefined
 
   public constructor() {
     super()
     this.baseURL = 'https://www.virustotal.com'
     this.name = 'VirusTotal'
-  }
-
-  public override setAPIKey(apiKey: string): void {
-    this.apiKey = apiKey
   }
 
   private permaLink(id: string): string {
@@ -47,8 +44,9 @@ export class VirusTotal extends Base {
     return buildURL(this.baseURL, `/gui/url/${sha256}/details`)
   }
 
-  override scanByURL(url: string) {
-    if (!this.apiKey) {
+  override scanByURL(url: string, options: OptionsType) {
+    const apiKey = options.virusTotalAPIKey
+    if (!apiKey) {
       return errAsync('Please set your VirusTotal API key via the option.')
     }
 
@@ -56,27 +54,24 @@ export class VirusTotal extends Base {
     formData.append('url', url)
 
     const headers = {
-      'x-apikey': this.apiKey,
+      'x-apikey': apiKey,
     }
 
     const scan = async () => {
-      const res = await fetch(buildURL(this.baseURL, '/api/v3/urls'), {
-        method: 'POST',
-        headers,
-        body: formData,
-      })
-
-      const data = await res.json()
-
-      if (!res.ok) {
-        const parsed = v.parse(ErrorResponse, data)
-        throw new Error(parsed.error.message)
-      }
-
-      const parsed = v.parse(Response, data)
+      const parsed = await requestJSON(
+        buildURL(this.baseURL, '/api/v3/urls'),
+        { method: 'POST', headers, body: formData },
+        Response,
+        (data) => {
+          const parsed = v.safeParse(ErrorResponse, data)
+          return parsed.success ? parsed.output.error.message : undefined
+        },
+      )
       return this.permaLink(parsed.data.id)
     }
 
-    return ResultAsync.fromThrowable(scan, (err: unknown) => (err as Error).message)()
+    return ResultAsync.fromThrowable(scan, (err: unknown) =>
+      err instanceof Error ? err.message : String(err),
+    )()
   }
 }

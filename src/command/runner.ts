@@ -1,6 +1,5 @@
 import { err, errAsync, ok, okAsync, Result, ResultAsync } from 'neverthrow'
 
-import { URLScan } from '~/scanner'
 import type { CommandType, OptionsType } from '~/schemas'
 import { Selector } from '~/selector'
 import type { Scanner, ScannerMap, Searcher, SearcherMap, SelectorSlot } from '~/types'
@@ -94,20 +93,20 @@ export class CommandRunner {
   }
 
   private scannerMap: ScannerMap = {
-    ip: (scanner: Scanner, query: string) => {
-      return scanner.scanByIP(query)
+    ip: (scanner: Scanner, query: string, options: OptionsType) => {
+      return scanner.scanByIP(query, options)
     },
-    domain: (scanner: Scanner, query: string) => {
-      return scanner.scanByDomain(query)
+    domain: (scanner: Scanner, query: string, options: OptionsType) => {
+      return scanner.scanByDomain(query, options)
     },
-    url: (scanner: Scanner, query: string) => {
-      return scanner.scanByURL(query)
+    url: (scanner: Scanner, query: string, options: OptionsType) => {
+      return scanner.scanByURL(query, options)
     },
   }
 
   public scan(): ResultAsync<string, string> {
     const getSlot = (): ResultAsync<SelectorSlot, string> => {
-      const selector: Selector = new Selector(this.command.query)
+      const selector: Selector = new Selector(this.command.query, this.options)
       const slots: SelectorSlot[] = selector.getScannerSlots()
       const slot = slots.find((s) => s.analyzer.name === this.command.name)
 
@@ -125,24 +124,9 @@ export class CommandRunner {
     const scan = (slot: SelectorSlot): ResultAsync<string, string> => {
       const scanner = slot.analyzer as Scanner
 
-      switch (scanner.name) {
-        case 'HybridAnalysis':
-          scanner.setAPIKey(this.options.hybridAnalysisAPIKey)
-          break
-        case 'urlscan.io':
-          scanner.setAPIKey(this.options.urlscanAPIKey)
-          ;(scanner as URLScan).setVisibility(this.options.urlscanVisibility)
-          break
-        case 'VirusTotal':
-          scanner.setAPIKey(this.options.virusTotalAPIKey)
-          break
-        default:
-          break
-      }
-
       const fn = this.scannerMap[slot.type]
       if (fn) {
-        return fn(scanner, slot.query)
+        return fn(scanner, slot.query, this.options)
       }
 
       return errAsync('Something goes wrong')

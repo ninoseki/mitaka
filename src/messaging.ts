@@ -4,6 +4,7 @@ import type { Message } from '~/types'
 
 interface ProtocolMap {
   createContextMenus(message: Message): void
+  removeContextMenus(): void
 }
 
 export const { sendMessage, onMessage } = defineExtensionMessaging<ProtocolMap>()
