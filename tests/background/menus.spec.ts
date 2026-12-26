@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 
 import {
-  parseMenuID,
+  lookupMenuCommand,
   rebuildContextMenus,
   refreshContextMenus,
   removeContextMenus,
@@ -186,17 +186,49 @@ describe('context menus', function () {
     expect(menus.calls.removeAll).toBe(2)
   })
 
-  it('should include the source tab in menu ids', async function () {
+  it('should look up the command of a menu item', async function () {
     const menus = stubContextMenus()
     await rebuildContextMenus('1.1.1.1', 42)
-    const [id] = menus.keys()
-    expect(parseMenuID(id!)).toMatchObject({ query: '1.1.1.1', type: 'ip', tabId: 42 })
+    for (const [id, title] of menus) {
+      // ids are short keys: the query lives in the background only
+      expect(id).not.toContain('1.1.1.1')
+      const found = await lookupMenuCommand(id)
+      expect(found).toMatchObject({ command: { query: '1.1.1.1', type: 'ip' }, tabId: 42 })
+      expect(title).toContain(found!.command.name)
+    }
   })
-})
 
-describe('parseMenuID', function () {
-  it('should return undefined for an invalid id', function () {
-    expect(parseMenuID('not json')).toBeUndefined()
-    expect(parseMenuID('{"foo":"bar"}')).toBeUndefined()
+  it('should not find items of replaced menus', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 1)
+    const [oldId] = menus.keys()
+
+    await rebuildContextMenus('8.8.8.8', 1)
+    expect(await lookupMenuCommand(oldId!)).toBeUndefined()
+  })
+
+  it('should not find items after removal', async function () {
+    const menus = stubContextMenus()
+    await rebuildContextMenus('1.1.1.1', 1)
+    const [id] = menus.keys()
+    await removeContextMenus()
+    expect(await lookupMenuCommand(id!)).toBeUndefined()
+  })
+
+  it('should find commands across background restarts', async function () {
+    const session = {}
+    const menus = stubContextMenus(session)
+    await rebuildContextMenus('1.1.1.1', 1)
+    const [id] = menus.keys()
+
+    resetMenuState()
+    expect(await lookupMenuCommand(id!)).toMatchObject({ command: { query: '1.1.1.1' } })
+  })
+
+  it('should not find unknown ids', async function () {
+    stubContextMenus()
+    expect(await lookupMenuCommand('not an id')).toBeUndefined()
+    await rebuildContextMenus('1.1.1.1', 1)
+    expect(await lookupMenuCommand('{"query":"1.1.1.1"}')).toBeUndefined()
   })
 })

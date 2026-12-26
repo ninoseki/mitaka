@@ -1,7 +1,5 @@
-import * as v from 'valibot'
-
-import { commandToID, commandToMessage } from '~/command/packer'
-import { type CommandActionType, CommandSchema, type CommandType } from '~/schemas'
+import { commandToMessage } from '~/command/packer'
+import type { CommandActionType, CommandType } from '~/schemas'
 import { Selector } from '~/selector'
 import { getOptions } from '~/storage'
 import { isSearcher } from '~/utils'
@@ -43,9 +41,11 @@ function createContextMenu(
 interface MenuState {
   text: string
   tabId?: number
+  // menu item id -> the command it runs (ids are `${token}:${index}`, unique per build)
+  commands: Record<string, CommandType>
 }
 
-const MENU_STATE_KEY = 'mitaka:menuState'
+const MENU_STATE_KEY = 'mitaka:menus'
 
 // cached copy of the persisted state (undefined: not loaded yet)
 let menuState: MenuState | null | undefined
@@ -90,7 +90,11 @@ async function buildContextMenus(text: string, tabId?: number): Promise<void> {
     ...`${chrome.contextMenus.ContextType}`[],
   ] = ['selection']
 
-  const creations = selector.getSlots().map((slot) => {
+  // a fresh token per build: an id from earlier menus never matches the current commands
+  const token = crypto.randomUUID().slice(0, 8)
+  const commands: Record<string, CommandType> = {}
+
+  const creations = selector.getSlots().map((slot, index) => {
     const action: CommandActionType = isSearcher(slot.analyzer) ? 'search' : 'scan'
     const command: CommandType = {
       action,
@@ -98,8 +102,8 @@ async function buildContextMenus(text: string, tabId?: number): Promise<void> {
       query: slot.query,
       type: slot.type,
     }
-    // it tells action, query, type, target and source tab to the listener
-    const id = commandToID(command, tabId)
+    const id = `${token}:${index}`
+    commands[id] = command
     const title = commandToMessage(command)
     return createContextMenu({ contexts, id, title }, options.debug)
   })
@@ -107,7 +111,7 @@ async function buildContextMenus(text: string, tabId?: number): Promise<void> {
 
   // a failed creation leaves the state empty, so the next request retries
   if (created.every(Boolean)) {
-    await saveMenuState({ text, tabId })
+    await saveMenuState({ text, tabId, commands })
   }
 }
 
@@ -161,16 +165,15 @@ export function resetMenuState(): void {
   generation = 0
 }
 
-const MenuIDSchema = v.object({
-  ...CommandSchema.entries,
-  tabId: v.optional(v.number()),
-})
+export interface MenuCommand {
+  command: CommandType
+  // the tab the menus were built for
+  tabId?: number
+}
 
-export function parseMenuID(id: string): v.InferOutput<typeof MenuIDSchema> | undefined {
-  try {
-    const result = v.safeParse(MenuIDSchema, JSON.parse(id))
-    return result.success ? result.output : undefined
-  } catch {
-    return undefined
-  }
+// the command of a clicked menu item (undefined: the item is not one of the current menus)
+export async function lookupMenuCommand(id: string): Promise<MenuCommand | undefined> {
+  const current = await loadMenuState()
+  const command = current?.commands[id]
+  return command ? { command, tabId: current.tabId } : undefined
 }

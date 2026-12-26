@@ -2,7 +2,12 @@ import { CommandRunner } from '~/command/runner'
 import { onMessage } from '~/messaging'
 import { getOptions } from '~/storage'
 
-import { parseMenuID, rebuildContextMenus, refreshContextMenus, removeContextMenus } from './menus'
+import {
+  lookupMenuCommand,
+  rebuildContextMenus,
+  refreshContextMenus,
+  removeContextMenus,
+} from './menus'
 import { showNotification } from './notification'
 import { scan } from './scan'
 import { search, searchAll } from './search'
@@ -38,25 +43,24 @@ export default defineBackground(() => {
   // context menus on-clicked handler
   chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     try {
-      // id is JSON string represents command
-      const id: string = info.menuItemId.toString()
-      const parsed = parseMenuID(id)
-      if (!parsed) {
-        // eslint-disable-next-line no-console
-        console.warn(`Mitaka: invalid context menu id: ${id}`)
+      // the id is a key to the command the background stored when it built the menus
+      const found = await lookupMenuCommand(info.menuItemId.toString())
+
+      // menus that have been replaced since they were shown (the current ones are kept)
+      if (!found) {
+        await showNotification('The selection has changed. Please select the text again.')
         return
       }
 
       // menus built for another tab's selection (e.g. a page without the content script)
-      const { tabId, ...command } = parsed
-      if (tabId !== undefined && tabId !== tab?.id) {
+      if (found.tabId !== undefined && found.tabId !== tab?.id) {
         await removeContextMenus()
         await showNotification('The selection has changed. Please select the text again.')
         return
       }
 
       const options = await getOptions()
-      const runner = new CommandRunner(command, options)
+      const runner = new CommandRunner(found.command, options)
       switch (runner.command.action) {
         case 'search':
           if (runner.command.name === 'all') {
