@@ -50,7 +50,7 @@ export class Selector {
   }
 
   public getIP(): string | null {
-    return extractIPv4(this.input)
+    return extractIPv4(this.input, this.options)
   }
 
   public getDomain(): string | null {

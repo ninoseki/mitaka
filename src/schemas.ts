@@ -4,6 +4,7 @@ export const SelectorOptionsSchema = v.object({
   strict: v.optional(v.boolean(), false),
   refang: v.optional(v.boolean(), true),
   punycode: v.optional(v.boolean(), false),
+  excludePrivate: v.optional(v.boolean(), true),
   debug: v.optional(v.boolean(), false),
 })
 
