@@ -63,6 +63,7 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | Host.io              | <https://host.io>                        | Domain                         |
 | Hurricane Electric   | <https://bgp.he.net/>                    | IP, domain, ASN                |
 | HybridAnalysis       | <https://www.hybrid-analysis.com>        | IP, domain, hash               |
+| InternetData         | <https://internetdata.io>                | IP, ASN                        |
 | Intezer              | <https://analyze.intezer.com>            | Hash                           |
 | IPinfo               | <https://ipinfo.io>                      | IP, ASN                        |
 | Joe Sandbox          | <https://www.joesandbox.com>             | Hash                           |
