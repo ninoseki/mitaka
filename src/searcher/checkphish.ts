@@ -12,7 +12,7 @@ export class CheckPhish extends Base {
 
   public constructor() {
     super()
-    this.baseURL = 'https://checkphish.ai'
+    this.baseURL = 'https://checkphish.bolster.ai'
     this.name = 'CheckPhish'
   }
 

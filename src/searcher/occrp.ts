@@ -12,8 +12,8 @@ export class OCCRP extends Base {
 
   public constructor() {
     super()
-    this.baseURL = 'https://data.occrp.org'
-    this.name = 'OCCPR'
+    this.baseURL = 'https://aleph.occrp.org'
+    this.name = 'OCCRP'
   }
 
   public override searchByEmail(query: string) {

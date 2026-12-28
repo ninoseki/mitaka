@@ -49,11 +49,11 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | archive.org          | <https://archive.org>                    | URL                            |
 | Blockchain.com       | <https://www.blockchain.com>             | BTC                            |
 | BlockCypher          | <https://live.blockcypher.com>           | BTC                            |
-| Censys               | <https://censys.io>                      | IP, domain, ASN, email         |
-| Checkphish           | <https://checkphish.ai>                  | IP, domain                     |
+| Censys               | <https://censys.com>                     | IP, domain, ASN, email         |
+| Checkphish           | <https://checkphish.bolster.ai>          | IP, domain                     |
 | Coalition            | <https://ess.coalitioninc.com>           | CVE                            |
 | crt.sh               | <https://crt.sh>                         | Domain                         |
-| CVE                  | <https://cve.org>                        | CVE                            |
+| CVE                  | <https://www.cve.org>                    | CVE                            |
 | DNS Coffee           | <https://dns.coffee>                     | Domain                         |
 | DNSlytics            | <https://search.dnslytics.com>           | IP, domain                     |
 | DomainTools          | <https://www.domaintools.com>            | IP, domain                     |
@@ -69,7 +69,7 @@ Mitaka is a browser extension that makes your OSINT (Open Source Intelligence) s
 | Maltiverse           | <https://www.maltiverse.com>             | Domain, hash                   |
 | MalwareBazaar        | <https://bazaar.abuse.ch>                | Hash                           |
 | NVD                  | <https://nvd.nist.gov>                   | CVE                            |
-| OOCPR                | <https://data.occrp.org>                 | Email                          |
+| OCCRP                | <https://aleph.occrp.org>                | Email                          |
 | OpenTIP              | <https://opentip.kaspersky.com>          | Hash                           |
 | OTX                  | <https://otx.alienvault.com>             | IP, domain, CVE, URL, hash     |
 | Pulsedive            | <https://pulsedive.com>                  | IP, domain, URL, hash          |
