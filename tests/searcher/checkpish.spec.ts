@@ -10,7 +10,7 @@ describe('CheckPhish', function () {
   describe('#searchByIP', function () {
     const ip = '1.1.1.1'
     it('should return a URL', function () {
-      expect(subject.searchByIP(ip)._unsafeUnwrap()).toBe(`https://checkphish.ai/ip/${ip}`)
+      expect(subject.searchByIP(ip)._unsafeUnwrap()).toBe(`https://checkphish.bolster.ai/ip/${ip}`)
     })
   })
 
@@ -18,7 +18,7 @@ describe('CheckPhish', function () {
     const domain = 'github.com'
     it('should return a URL', function () {
       expect(subject.searchByDomain(domain)._unsafeUnwrap()).toBe(
-        `https://checkphish.ai/domain/${domain}`,
+        `https://checkphish.bolster.ai/domain/${domain}`,
       )
     })
   })

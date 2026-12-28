@@ -12,7 +12,7 @@ export class CVE extends Base {
 
   public constructor() {
     super()
-    this.baseURL = 'https://cve.org'
+    this.baseURL = 'https://www.cve.org'
     this.name = 'CVE'
   }
 

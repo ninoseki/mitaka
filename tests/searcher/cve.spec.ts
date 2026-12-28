@@ -10,7 +10,9 @@ describe('MITRE', function () {
   describe('#searchByCVE', function () {
     const cve = 'CVE-2018-8013'
     it('should return a URL', function () {
-      expect(subject.searchByCVE(cve)._unsafeUnwrap()).toBe(`https://cve.org/CVERecord?id=${cve}`)
+      expect(subject.searchByCVE(cve)._unsafeUnwrap()).toBe(
+        `https://www.cve.org/CVERecord?id=${cve}`,
+      )
     })
   })
 })
