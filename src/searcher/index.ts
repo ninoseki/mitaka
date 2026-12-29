@@ -21,6 +21,7 @@ import {
   HurricaneElectric,
   HybridAnalysis,
   InQuest,
+  InternetData,
   Intezer,
   IPinfo,
   JoeSandbox,
@@ -77,6 +78,7 @@ export { Host } from './host'
 export { HurricaneElectric } from './hurricaneelectric'
 export { HybridAnalysis } from './hybridanalysis'
 export { InQuest } from './inquest'
+export { InternetData } from './internetdata'
 export { Intezer } from './intezer'
 export { IPinfo } from './ipinfo'
 export { JoeSandbox } from './joesandbox'
@@ -130,6 +132,7 @@ export const Searchers: Searcher[] = [
   new HurricaneElectric(),
   new HybridAnalysis(),
   new InQuest(),
+  new InternetData(),
   new Intezer(),
   new IPinfo(),
   new JoeSandbox(),
