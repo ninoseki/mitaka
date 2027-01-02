@@ -9,7 +9,7 @@ Suggestions and pull requests are highly encouraged! Have a look at the [open is
 
 ## Requirements
 
-[Node.js](https://nodejs.org/en/download/) version 14 or later is required.
+[Node.js](https://nodejs.org/en/download/) version 24 is recommended (the version used in CI).
 
 ## Workflow
 
@@ -24,7 +24,7 @@ npm install
 When working on the extension or checking out branches, use this to have it constantly build your changes:
 
 ```sh
-npm run watch # Listen to file changes and automatically rebuild
+npm run dev # Listen to file changes and automatically rebuild (use `npm run dev:firefox` for Firefox)
 ```
 
 Then load or reload it into the browser to see the changes.
